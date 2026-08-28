@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Artesha Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,600;0,700;0,900;1,700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#030712;
+    --navy:#060f2e;
+    --accent:#a855f7;
+    --accent2:#06b6d4;
+    --accent3:#f472b6;
+    --gold:#f59e0b;
+    --white:#f0f4ff;
+    --muted:#8b9abf;
+    --card:#0d1a3a;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--white);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* ── CANVAS 3D BG ── */
+  #bg-canvas{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    z-index:0;pointer-events:none;
+  }
+
+  /* ── NAV ── */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    padding:20px 60px;
+    display:flex;align-items:center;justify-content:space-between;
+    background:rgba(3,7,18,0.6);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(168,85,247,0.15);
+  }
+  .logo{
+    font-family:'Orbitron',sans-serif;
+    font-size:1.4rem;font-weight:900;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:2px;
+  }
+  .nav-links{display:flex;gap:36px;list-style:none}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:.88rem;
+    font-weight:500;letter-spacing:.5px;
+    transition:color .3s;
+  }
+  .nav-links a:hover{color:var(--accent2)}
+  .nav-cta{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;border:none;padding:10px 24px;
+    border-radius:50px;font-size:.85rem;font-weight:600;
+    cursor:pointer;letter-spacing:.5px;transition:opacity .3s,transform .3s;
+  }
+  .nav-cta:hover{opacity:.85;transform:translateY(-1px)}
+
+  /* ── SECTIONS WRAPPER ── */
+  section{position:relative;z-index:1}
+
+  /* ── HERO ── */
+  #hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    padding:0;
+    gap:0;
+  }
+
+  /* Full-width banner image at top */
+  .hero-banner-wrap{
+    position:relative;width:100%;
+    margin-top:72px; /* nav height */
+    overflow:hidden;
+    border-bottom:2px solid rgba(168,85,247,0.25);
+    box-shadow:0 0 80px rgba(168,85,247,0.2);
+  }
+  .hero-banner-wrap img{
+    width:100%;display:block;
+    max-height:80vh;object-fit:cover;object-position:center top;
+  }
+  /* subtle gradient fade at bottom of banner */
+  .hero-banner-wrap::after{
+    content:'';position:absolute;bottom:0;left:0;right:0;height:120px;
+    background:linear-gradient(to bottom,transparent,var(--bg));
+    pointer-events:none;
+  }
+  /* glowing border animation */
+  .hero-banner-wrap::before{
+    content:'';position:absolute;inset:0;
+    box-shadow:inset 0 0 60px rgba(168,85,247,0.12);
+    pointer-events:none;z-index:2;
+  }
+
+  /* Text hero below banner */
+  .hero-content{
+    display:flex;align-items:center;
+    padding:60px 60px 80px;
+    gap:60px;
+  }
+  .hero-left{flex:1;max-width:620px}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    background:rgba(168,85,247,0.12);
+    border:1px solid rgba(168,85,247,0.3);
+    border-radius:50px;padding:6px 18px;
+    font-size:.78rem;font-weight:600;letter-spacing:1.5px;
+    color:var(--accent);text-transform:uppercase;margin-bottom:24px;
+  }
+  .hero-eyebrow span.dot{
+    width:8px;height:8px;background:var(--accent);
+    border-radius:50%;animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+  /* TALL condensed hero font */
+  .hero-h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(4rem,7vw,7.5rem);
+    font-weight:400;
+    line-height:0.95;
+    letter-spacing:2px;
+    margin-bottom:8px;
+    text-transform:uppercase;
+  }
+  .hero-h1 .line1{ color:var(--white); }
+  .hero-h1 .line2{
+    background:linear-gradient(135deg,var(--accent),var(--accent3),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    display:block;
+  }
+  .hero-h1 .line3{
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:clamp(1.6rem,3vw,2.8rem);
+    font-weight:300;font-style:italic;
+    color:var(--muted);letter-spacing:4px;
+    -webkit-text-fill-color:var(--muted);
+    display:block;margin-top:4px;
+  }
+
+  .hero-sub{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:300;letter-spacing:.5px;
+    color:var(--muted);font-size:1.15rem;line-height:1.7;
+    margin-bottom:36px;max-width:480px;
+  }
+  .hero-btns{display:flex;gap:16px;flex-wrap:wrap}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;border:none;padding:14px 32px;
+    border-radius:50px;font-size:.95rem;font-weight:600;
+    cursor:pointer;transition:transform .3s,box-shadow .3s;
+    box-shadow:0 0 24px rgba(168,85,247,0.35);
+    font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;font-size:1rem;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(168,85,247,0.55)}
+  .btn-secondary{
+    background:transparent;
+    border:1.5px solid rgba(168,85,247,0.4);
+    color:var(--white);padding:14px 32px;
+    border-radius:50px;font-size:1rem;font-weight:500;
+    cursor:pointer;transition:border-color .3s,background .3s;
+    font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;
+  }
+  .btn-secondary:hover{border-color:var(--accent);background:rgba(168,85,247,0.08)}
+  .hero-stats{
+    display:flex;gap:40px;margin-top:40px;
+    padding-top:28px;border-top:1px solid rgba(168,85,247,0.15);
+  }
+  .stat-num{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:3rem;letter-spacing:2px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    line-height:1;
+  }
+  .stat-label{
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:.82rem;color:var(--muted);margin-top:2px;letter-spacing:1px;
+    text-transform:uppercase;
+  }
+
+  .hero-right{
+    flex:1;display:flex;flex-direction:column;gap:16px;align-items:flex-start;
+  }
+  .hero-tag-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;
+  }
+  .hero-tag{
+    background:rgba(13,26,58,0.7);
+    border:1px solid rgba(168,85,247,0.15);
+    border-radius:14px;padding:18px 20px;
+    transition:border-color .3s,transform .3s;
+  }
+  .hero-tag:hover{border-color:rgba(168,85,247,0.4);transform:translateY(-3px)}
+  .ht-icon{font-size:1.6rem;margin-bottom:8px}
+  .ht-name{
+    font-family:'Bebas Neue',sans-serif;font-size:1.2rem;
+    letter-spacing:1.5px;color:var(--white);
+  }
+  .ht-sub{font-size:.75rem;color:var(--muted);margin-top:3px}
+
+  /* ── SERVICES ── */
+  #services{padding:100px 60px}
+  .section-header{text-align:center;margin-bottom:64px}
+  .section-eyebrow{
+    font-size:.78rem;letter-spacing:2.5px;color:var(--accent2);
+    text-transform:uppercase;font-weight:600;margin-bottom:16px;
+  }
+  .section-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(2.8rem,5vw,4.2rem);
+    font-weight:400;line-height:1;
+    letter-spacing:2px;text-transform:uppercase;
+  }
+  .section-title span{
+    background:linear-gradient(135deg,var(--accent),var(--accent3));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .section-sub{color:var(--muted);max-width:520px;margin:16px auto 0;line-height:1.7}
+
+  .services-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:24px;
+  }
+  .service-card{
+    background:var(--card);
+    border:1px solid rgba(168,85,247,0.1);
+    border-radius:20px;padding:36px 28px;
+    transition:transform .3s,border-color .3s,box-shadow .3s;
+    position:relative;overflow:hidden;cursor:pointer;
+  }
+  .service-card::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(168,85,247,0.06),transparent);
+    opacity:0;transition:opacity .3s;
+  }
+  .service-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(168,85,247,0.4);
+    box-shadow:0 20px 60px rgba(168,85,247,0.15);
+  }
+  .service-card:hover::before{opacity:1}
+  .service-icon{
+    width:56px;height:56px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(6,182,212,0.15));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;margin-bottom:20px;
+    border:1px solid rgba(168,85,247,0.2);
+  }
+  .service-name{
+    font-family:'Bebas Neue',sans-serif;font-size:1.5rem;
+    letter-spacing:1.5px;margin-bottom:10px;
+  }
+  .service-desc{color:var(--muted);font-size:.88rem;line-height:1.65}
+  .service-price{
+    margin-top:20px;display:flex;align-items:center;gap:8px;
+  }
+  .price-from{font-size:.75rem;color:var(--muted);letter-spacing:.5px}
+  .price-val{
+    font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;
+    color:var(--accent2);
+  }
+  .service-link{
+    margin-top:20px;display:inline-flex;align-items:center;gap:6px;
+    color:var(--accent);font-size:.85rem;font-weight:600;
+    text-decoration:none;
+    transition:gap .2s;
+  }
+  .service-link:hover{gap:10px}
+
+  /* ── PORTFOLIO ── */
+  #portfolio{padding:100px 60px}
+  .portfolio-filter{
+    display:flex;gap:12px;justify-content:center;
+    flex-wrap:wrap;margin-bottom:24px;
+  }
+  .filter-btn{
+    background:rgba(13,26,58,0.8);
+    border:1px solid rgba(168,85,247,0.2);
+    color:var(--muted);padding:8px 22px;
+    border-radius:50px;font-size:.82rem;font-weight:500;
+    cursor:pointer;transition:all .3s;
+  }
+  .filter-btn.active,.filter-btn:hover{
+    background:rgba(168,85,247,0.2);
+    border-color:var(--accent);color:var(--white);
+  }
+  .portfolio-dashboard{
+    max-width:980px;margin:0 auto 32px;
+    background:rgba(13,26,58,0.7);
+    border:1px solid rgba(168,85,247,0.18);
+    border-radius:20px;padding:18px 20px;
+    box-shadow:0 12px 30px rgba(168,85,247,0.08);
+  }
+  .portfolio-dashboard-header{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;margin-bottom:16px;flex-wrap:wrap;
+  }
+  .portfolio-dashboard-header h3{
+    font-family:'Syne',sans-serif;font-size:1.05rem;
+    letter-spacing:1px;margin:0;
+  }
+  .portfolio-dashboard-header span{
+    color:var(--accent2);font-size:.72rem;letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+  .portfolio-dashboard-body{
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .portfolio-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:24px;
+  }
+  .portfolio-card{
+    border-radius:16px;overflow:hidden;position:relative;
+    aspect-ratio:4/3;cursor:pointer;
+    border:1px solid rgba(168,85,247,0.1);
+    transition:transform .3s,box-shadow .3s;
+  }
+  .portfolio-card:hover{
+    transform:scale(1.02);
+    box-shadow:0 20px 60px rgba(168,85,247,0.2);
+  }
+  .portfolio-img{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:3rem;
+    transition:transform .4s;
+    background-size: cover;
+    background-position: center;
+  }
+  .portfolio-card:hover .portfolio-img{transform:scale(1.08)}
+  .portfolio-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(3,7,18,0.95),rgba(3,7,18,0.3));
+    opacity:0;transition:opacity .35s;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:24px;
+  }
+  .portfolio-card:hover .portfolio-overlay{opacity:1}
+  .po-tag{
+    font-size:.7rem;letter-spacing:1.5px;color:var(--accent2);
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  .po-name{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700}
+  .po-view{
+    margin-top:10px;color:var(--accent);font-size:.8rem;font-weight:600;
+    display:flex;align-items:center;gap:4px;
+  }
+
+  /* ── ABOUT / BANNER DESIGNER ── */
+  #about{
+    padding:100px 60px;
+    display:flex;gap:80px;align-items:center;
+  }
+  .about-left{flex:1}
+  .about-right{
+    flex:1;display:flex;flex-direction:column;gap:24px;
+  }
+  .about-img-wrap{
+    background:var(--card);border-radius:20px;
+    border:1px solid rgba(168,85,247,0.2);
+    overflow:hidden;padding:0;
+    box-shadow:0 0 60px rgba(168,85,247,0.1);
+    position:relative;
+  }
+  .about-img-wrap img{
+    width:100%;display:block;border-radius:20px;
+  }
+  .about-badge{
+    position:absolute;bottom:20px;left:20px;
+    background:rgba(3,7,18,0.85);backdrop-filter:blur(12px);
+    border:1px solid rgba(168,85,247,0.3);
+    border-radius:12px;padding:12px 18px;
+  }
+  .ab-num{
+    font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:700;
+    color:var(--accent);
+  }
+  .ab-label{font-size:.75rem;color:var(--muted)}
+  .skill-bars{display:flex;flex-direction:column;gap:16px}
+  .skill-bar-wrap{}
+  .skill-bar-header{
+    display:flex;justify-content:space-between;
+    font-size:.82rem;margin-bottom:6px;
+  }
+  .skill-bar-header span:last-child{color:var(--accent2)}
+  .skill-bar-track{
+    height:6px;background:rgba(168,85,247,0.15);
+    border-radius:50px;overflow:hidden;
+  }
+  .skill-bar-fill{
+    height:100%;border-radius:50px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transform:scaleX(0);transform-origin:left;
+    transition:transform 1.2s ease;
+  }
+  .skill-bar-fill.animated{transform:scaleX(1)}
+
+  /* ── CUSTOMIZE BANNER SECTION ── */
+  #customize{padding:100px 60px;text-align:center}
+  .customize-box{
+    max-width:760px;margin:48px auto 0;
+    background:var(--card);border-radius:24px;
+    border:1px solid rgba(168,85,247,0.2);
+    padding:40px;
+    box-shadow:0 0 60px rgba(168,85,247,0.08);
+  }
+  .cust-banner-preview{
+    border-radius:14px;overflow:hidden;margin-bottom:24px;
+    border:1px solid rgba(168,85,247,0.15);
+    height:200px;display:flex;align-items:center;justify-content:center;
+    transition:all .4s;
+    position:relative;
+    background: linear-gradient(135deg, #060f2e, #0d1a3a);
+  }
+  .cust-controls{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:24px}
+  .cust-control-group{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .cust-label{font-size:.75rem;color:var(--muted);letter-spacing:.5px}
+  .cust-select,.cust-color{
+    background:rgba(3,7,18,0.6);border:1px solid rgba(168,85,247,0.25);
+    color:var(--white);border-radius:8px;padding:8px 14px;
+    font-size:.85rem;cursor:pointer;
+  }
+  .cust-color{width:48px;height:36px;padding:2px 4px}
+  .cust-text-input{
+    background:rgba(3,7,18,0.6);border:1px solid rgba(168,85,247,0.25);
+    color:var(--white);border-radius:8px;padding:8px 14px;
+    font-size:.85rem;width:200px;outline:none;
+  }
+  .cust-text-input:focus{border-color:var(--accent)}
+  .banner-text-overlay{
+    position:absolute;padding:20px;width:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  .banner-text-overlay h3{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:8px}
+  .banner-text-overlay p{font-size:.85rem;opacity:.8}
+
+  /* ── CONTACT ── */
+  #contact{padding:100px 60px}
+  .contact-wrap{
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;
+    max-width:1000px;margin:48px auto 0;
+  }
+  .contact-info h3{
+    font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;
+    margin-bottom:16px;
+  }
+  .contact-info p{color:var(--muted);line-height:1.75;margin-bottom:32px}
+  .contact-method{
+    display:flex;align-items:center;gap:14px;
+    margin-bottom:20px;
+  }
+  .cm-icon{
+    width:44px;height:44px;border-radius:12px;
+    background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(6,182,212,0.15));
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+    border:1px solid rgba(168,85,247,0.2);flex-shrink:0;
+  }
+  .cm-label{font-size:.72rem;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+  .cm-val{font-size:.95rem;font-weight:500;margin-top:2px}
+  .contact-form{display:flex;flex-direction:column;gap:16px}
+  .form-input,.form-textarea{
+    background:rgba(13,26,58,0.6);
+    border:1px solid rgba(168,85,247,0.2);
+    color:var(--white);border-radius:12px;
+    padding:14px 18px;font-size:.9rem;
+    font-family:'Inter',sans-serif;outline:none;
+    transition:border-color .3s;
+  }
+  .form-input:focus,.form-textarea:focus{border-color:var(--accent)}
+  .form-input::placeholder,.form-textarea::placeholder{color:var(--muted)}
+  .form-textarea{resize:vertical;min-height:120px}
+  .form-submit{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;border:none;padding:14px;
+    border-radius:50px;font-size:.95rem;font-weight:600;
+    cursor:pointer;transition:opacity .3s,transform .3s;
+    box-shadow:0 0 24px rgba(168,85,247,0.3);
+  }
+  .form-submit:hover{opacity:.85;transform:translateY(-2px)}
+
+  /* ── FOOTER ── */
+  footer{
+    padding:40px 60px;
+    border-top:1px solid rgba(168,85,247,0.1);
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:16px;
+  }
+  .footer-logo{
+    font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .footer-copy{font-size:.8rem;color:var(--muted)}
+  .social-links{display:flex;gap:12px}
+  .social-link{
+    width:36px;height:36px;border-radius:10px;
+    background:rgba(168,85,247,0.1);
+    border:1px solid rgba(168,85,247,0.2);
+    display:flex;align-items:center;justify-content:center;
+    text-decoration:none;font-size:.9rem;
+    transition:background .3s,border-color .3s;
+  }
+  .social-link:hover{background:rgba(168,85,247,0.25);border-color:var(--accent)}
+
+  /* ── FLOATING ORBS ── */
+  .orb{
+    position:fixed;border-radius:50%;filter:blur(80px);
+    pointer-events:none;z-index:0;animation:float 8s ease-in-out infinite;
+  }
+  .orb-1{width:400px;height:400px;background:rgba(168,85,247,0.12);top:-100px;right:-100px;animation-delay:0s}
+  .orb-2{width:300px;height:300px;background:rgba(6,182,212,0.1);bottom:20%;left:-80px;animation-delay:3s}
+  .orb-3{width:250px;height:250px;background:rgba(244,114,182,0.08);top:50%;right:10%;animation-delay:6s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+
+  /* ── SCROLL REVEAL ── */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:900px){
+    nav{padding:16px 24px}
+    .nav-links{display:none}
+    .hero-content{flex-direction:column;padding:40px 24px 60px;text-align:center}
+    .hero-btns{justify-content:center}
+    .hero-stats{justify-content:center}
+    .hero-tag-grid{grid-template-columns:1fr 1fr}
+    #services,#portfolio,#customize,#contact{padding:70px 24px}
+    #about{flex-direction:column;padding:70px 24px}
+    .contact-wrap{grid-template-columns:1fr}
+    footer{flex-direction:column;text-align:center;padding:30px 24px}
+  }
+  /* ── LOGIN MODAL (minimal, non-intrusive) ── */
+  .login-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,7,18,0.65);z-index:300;backdrop-filter:blur(6px);}
+  .login-modal.hidden{display:none}
+  .login-card{background:var(--card);border:1px solid rgba(168,85,247,0.18);padding:28px;border-radius:14px;max-width:420px;width:92%;color:var(--white);box-shadow:0 20px 60px rgba(3,7,18,0.6)}
+  .login-card h3{margin-bottom:12px;font-family:'Syne',sans-serif}
+  .login-row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .login-input{padding:10px 12px;border-radius:10px;border:1px solid rgba(168,85,247,0.12);background:rgba(13,26,58,0.6);color:var(--white);outline:none}
+  .login-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;padding:10px 16px;border-radius:999px;cursor:pointer}
+  .login-error{color:#ffb4c6;font-size:.9rem;margin-top:6px}
+  /* Dashboard lock overlay inside dashboard body */
+  .dashboard-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;border-radius:12px;background:rgba(3,7,18,0.5);border:1px solid rgba(168,85,247,0.08);color:var(--muted)}
+  .logout-btn{background:transparent;border:1px solid rgba(168,85,247,0.25);color:var(--white);padding:8px 14px;border-radius:999px;cursor:pointer}
+  /* about section banner image (added only when custom banner active) */
+  .about-img-wrap img.about-banner-img{width:100%;height:380px;display:block;border-radius:20px;object-fit:cover}
+  @media(max-width:900px){.about-img-wrap img.about-banner-img{height:260px}}
+</style>
+</head>
+<body>
+
+<!-- Floating orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- LOGIN MODAL -->
+<div id="login-modal" class="login-modal hidden" aria-hidden="true">
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <h3 id="login-title">Dashboard Login</h3>
+    <div class="login-row">
+      <input id="login-name" class="login-input" placeholder="Name / Username" aria-label="Username" />
+      <input id="login-pass" class="login-input" placeholder="Password" type="password" aria-label="Password" />
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
+      <button id="login-submit" class="login-btn">Login</button>
+      <button id="login-cancel" class="logout-btn">Cancel</button>
+    </div>
+    <div id="login-error" class="login-error" role="alert" aria-live="assertive"></div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div id="order-modal" class="login-modal hidden" aria-hidden="true">
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="order-title">
+    <h3 id="order-title">Place Order</h3>
+    <form id="order-form" style="display:flex;flex-direction:column;gap:10px">
+      <input id="order-client-name" class="form-input" placeholder="Client Name" required />
+      <input id="order-client-email" class="form-input" placeholder="Email" type="email" required />
+      <input id="order-client-phone" class="form-input" placeholder="Phone (optional)" />
+      <select id="order-service-select" class="form-input"></select>
+      <input id="order-quantity" class="form-input" type="number" min="1" value="1" />
+      <input id="order-color" class="form-input" placeholder="Preferred Color" />
+      <input id="order-dimensions" class="form-input" placeholder="Size / Dimensions" />
+      <textarea id="order-requirements" class="form-textarea" placeholder="Design Requirements" required></textarea>
+      <input id="order-ref-files" type="file" accept="image/*" multiple />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" id="order-submit" class="login-btn">Submit Order</button>
+        <button type="button" id="order-cancel" class="logout-btn">Cancel</button>
+      </div>
+    </form>
+    <div id="order-msg" class="login-error"></div>
+  </div>
+</div>
+
+<!-- SERVICE EDITOR MODAL (admin) -->
+<div id="service-modal" class="login-modal hidden" aria-hidden="true">
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="service-title">
+    <h3 id="service-title">Service</h3>
+    <form id="service-form" style="display:flex;flex-direction:column;gap:8px">
+      <input id="svc-id" type="hidden" />
+      <input id="svc-name" class="form-input" placeholder="Service Name" required />
+      <textarea id="svc-desc" class="form-textarea" placeholder="Description"></textarea>
+      <input id="svc-category" class="form-input" placeholder="Category" />
+      <input id="svc-price" class="form-input" placeholder="Price" type="number" min="0" />
+      <input id="svc-currency" class="form-input" placeholder="Currency (e.g. USD)" />
+      <input id="svc-delivery" class="form-input" placeholder="Delivery Time (e.g. 3-5 Days)" />
+      <input id="svc-revisions" class="form-input" placeholder="Revisions (number)" type="number" min="0" />
+      <input id="svc-files" class="form-input" placeholder="Included Files (comma separated)" />
+      <label style="font-size:.85rem;color:var(--muted)">Active: <input id="svc-active" type="checkbox" checked /></label>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" id="svc-save" class="login-btn">Save</button>
+        <button type="button" id="svc-cancel" class="logout-btn">Cancel</button>
+      </div>
+    </form>
+    <div id="svc-msg" class="login-error"></div>
+  </div>
+</div>
+
+<!-- 3D Canvas Background -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">ARTESHA</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Hire Me</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- Full-width banner image at top -->
+  <div class="hero-banner-wrap reveal">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABmEAAAPDCAIAAADE7TjPAABxn2NhQlgAAHGfanVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAcXlqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjc5Mzg2OGZlLThkMGUtNGNkYS05Zjk3LTM1OGQ5NjcyMjZkNwAAACFVanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAJ0Wp1bWIAAAA7anVtZEDLDDK7ikidpwsq1vR/Q2kTYzJwYS5pY29uAAAAABhjMnNokQB7PUR9UZMu/sovL9YcwwAAABdiZmRiAGltYWdlL3N2Zyt4bWwAAAAJd2JpZGI8c3ZnIHdpZHRoPSI3MTYiIGhlaWdodD0iNzE2IiB2aWV3Qm94PSIwIDAgNzE2IDcxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTUwOC43NDkgMzE3LjM5OUM1MTYuNzc3IDI4Ny4zMTQgNTA4Ljk5MSAyNTMuODg0IDQ4NS4zODkgMjMwLjI4MkM0NjEuNzg4IDIwNi42ODEgNDI4LjM2IDE5OC44OTUgMzk4LjI3MyAyMDYuOTI0IDM3Ni4yMzEgMTg0LjkyOCAzNDMuMzkgMTc0Ljk1NiAzMTEuMTQ4IDE4My41OTZDMjc4LjkwNiAxOTIuMjM0IDI1NS40NSAyMTcuMjkyIDI0Ny4zNiAyNDcuMzYxQzIxNy4yOTEgMjU1LjQ1MSAxOTIuMjMzIDI3OC45MSAxODMuNTk1IDMxMS4xNDlDMTc0Ljk1NyAzNDMuMzkxIDE4NC45MjcgMzc2LjIzMiAy0Ni45MjQgMzk4LjI3NEMxOTg.8OTYgNDI4LjM1OSAyMDY.6ODMgNDYxLjc4OSAyMzAuMjg0IDQ4NS4zOTFDMjUzLjg4NSA1MDguOTkyIDI4Ny4zMTMgNTE2Ljc3OSAzMTcuNDAxIDUwOC43NUMzMzkuNDQyIDUzMC43NDUgMzcyLjI4NiA1NDAuNzE3IDQwNC41MjUgNTMyLjA3OUM0MzYuNzY3IDUyMy40NDEgNDYwLjIyMyA0OTguMzg0IDQ2OC4zMTMgNDY4LjMxNUM0OTguMzgzIDQ2MC4yMjQgNTIzLjQ0IDQzNi43NjYgNTMyLjA3OCA0MDQuNTI2QzU0MC43MTYgMzcyLjI4NSA1MzAuNzQ3IDMzOS40NDMgNTA4Ljc0OSAzMTcuNDAyVjMxNy4zOTlaTTQ3MC44OTkgMjQ0Ljc3NkM0ODYuODkyIDI2MC43NyA0OTMuNDg4IDI4Mi42MDEgNDkwLjY4NyAzMDMuNDE2TDQxNS41NzcgMjYwLjA0NkM0MTIuNDExIDI1OC4yMTggNDA4LjUwOSAyNTguMjE4IDQwNS4zNDUgMjYwLjA0NkwzMTcuNDAxIDMxMC44MlYyNzcuNTI2QzMxNy40MDEgMjc1LjE5MSAzMTguNjUyIDI3My4wMDUgMzIwLjY3NiAyNzEuODM3TDM4Ny42NDQgMjMzLjE3NEM0MTQuMTc4IDIxOC4zNTMgNDQ4LjM0NiAyMjIuMjIzIDQ3MC45MDEgMjQ0Ljc3Nkg0NzAuODk5Wk0zNTcuODM3IDMxMS4xNDRMMzk4LjI3NSAzMzQuNDkxVjM4MS4xODVMMzU3LjgzNyA0MDQuNTMyTDMxNy4zOTggMzgxLjE4NVYzMzQuNDkxTDM1Ny44MzcgMzExLjE4NFpNMjY0Ljc3NiAyNjkuNjkzQzI2NS4yMDcgMjM5LjMwNSAyODUuNjQ0IDIxMS42NDkgMzE2LjQ1MyAyMDMuMzkzQzMzOC4zIDE5Ny41NCAzNjAuNTA1IDIwMi43NDQgMzc3LjEyNyAyMTUuNTczTDMwMi4wMTQgMjU4LjkzN0MyOTguODQ4IDI2MC43NjQgMjk2Ljg5OCAyNjQuMTQ0IDI5Ni44OTggMjY3Ljc5OFYzNjkuMzQ2TDI2OC4wNjUgMzUyLjY5OUMyNjYuMDQzIDM1MS41MzEgMjY0Ljc3NiAzNDkuMzUzIDI2NC43NzYgMzQ3LjAxN1YyNjkuNjkxVjI2OS42OTNaTTIwMy4zOTEgMzE2LjQ1NEMyMDguMjQ0IDI5NC42MDggMjI0Ljg1NCAyNzcuOTc4IDI0NC4yNzYgMjY5Ljk5OVYzNTYuNzNDMjQ0LjI3NiAzNjAuMzg0IDI0Ni4yMjYgMzYzLjc2MyAyNDkuMzkyIDM2NS41OTFMMzM3LjMzNyA0MTYuMzY1TDMwOC41MDMgNDMzLjAxM0MzMDYuNDgxIDQzNC4xODEgMzAzLjk2MSA0MzQuMTg4IDMwMS45MzkgNDMzLjAyTDIzNC45NzEgMzk0LjM1N0MyMDguODY4IDM3OC43ODkgMTk1LjIzOCAzNDcuMjYxIDIwMy4zOTEgMzE2LjQ1NFpNMjQ0Ljc3NSA0NzAuOUMyMjguNzgxIDQ1NC45MDYgMjIyLjE4NiA0MzMuMDc1IDIyNC45ODYgNDEyLjI2NEwzMDAuMDk2IDQ1NS42M0MzMDMuMjYzIDQ1Ny40NTcgMzA3LjE2NCA0NTcuNDU3IDMxMC4zMjggNDU1LjYzTDM5OC4yNzMgNDA4Ljg1NlY0MzguMTQ5QzM5OC4yNzMgNDQwLjQ4NSAzOTcuMDIyIDQ0Mi42NzEgMzk0Ljk5NyA0NDMuODM5TDMyOC4wMjkgNDgyLjUwMkMzMDEuNDk1IDQ5Ny4zMjIgMjY3LjMyNyA0OTMuNDUyIDI0NC43NzIgNDcwLjlIMjQ0Ljc3NVpNNDUwLjg5NyA0NDUuOTgyQzQ1MC40NjYgNDc2LjM3MSA0MzAuMDI5IDUwNC4wMjcgMzk5LjIyIDUxMi4yODNDMzc3LjM3MyA1MTguMTM2IDM1NS4xNjggNTE2LjkzMiAzMzguNTQ3IDUwMC4xMDJMNDEzLjY1OSA0NTYuNzM4QzQxNi44MjYgNDU0LjkxMSA0MTguNzc1IDQ1MS41MzIgNDE4.7NzNSA0NDcuODc3VjM0Ni4zMjlMNDQ3LjYwOSAzNjIuOTc3QzQ0OS42MzEgMzY0LjE0NSA0NTAuODk3IDM2Ni4zMjMgNDUwLjg5NyAzNjguNjU5VjQ0NS45ODVWNDQ1Ljk4MlpNNTEyLjI4MiAzOTkuMjIxQzUwNi40MjkgNDIxLjA2OCA0OTAuODE5IDQzNy42OTcgNDcxLjM5NyA0NDUuNjc2VjM1OC45NDZDNDcxLjM5NyAzNTUuMjkyIDQ2OS40NDggMzUxLjkxMiA0NjYuMjgxIDM1MC4wODVMMzc4LjMzNiAyOTkuMzExTDQwNy4xNyAyODIuNjYzQzQwOS4xOTIgMjgxLjQ5NSA0MTEuNzEyIDI4MS40ODcgNDEzLjczNCAyODIuNjU1TDQ4MC43MDIgMzIxLjMxOEM1MDYuODA1IDMzNi44ODcgNTIwLjUzNiAzNjguNDE1IDUxMi4yODIgMzk5LjIyMVoiIGZpbGw9ImJsYWNrIi8+Cjwvc3ZnPgoAAAF+anVtYgAAAEFqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmFjdGlvbnMudjIAAAAAGGMyc2jU/GfuZg3nGFhklxNKWonIAAABNWNib3KhZ2FjdGlvbnODpGZhY3Rpb25sYzJwYS5jcmVhdGVkZHdoZW7AdDIwMjYtMDYtMjdUMDA6MDA6MDBabXNvZnR3YXJlQWdlbnSiZG5hbWVpZ3B0LWltYWdlZ3ZlcnNpb25jMi4wcWRpZ2l0YWxTb3VyY2VUeXBleEZodHRwOi8vY3YuaXB0Yy5vcmcvbmV3c2NvZGVzL2RpZ2l0YWxzb3VyY2V0eXBlL3RyYWluZWRBbGdvcml0aG1pY01lZGlhomZhY3Rpb25uYzJwYS5jb252ZXJ0ZWRkd2hlbsB0MjAyNi0wNi0yN1QwMDowMDowMFqiZmFjdGlvbngYYzJwYS53YXRlcm1hcmtlZC51bmJvdW5kZHdoZW7AdDIwMjYtMDYtMjdUMDA6MDA6MDBaAAAVEmp1bWIAAABJanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5jZXJ0aWZpY2F0ZS1zdGF0dXMAAAAAGGMyc2irQHbqmzHO7HcY5OfmFk14AAAUwWNib3KhaG9jc3BWYWxzgnkKdE1JSUgwd29CQUtDQ0I4d3dnZ2ZJQmdrckJnRUZCUWN3QVFFRWdnZTVNSUlIdFRDQjZhSVdCQlJqOHhHaVhnN056Y1VRVXJrLzg5TTFabTNJZmhnUE1qQXlOakEyTWpVeE56TXdNakphTUlHWU1JR1ZNRWt3Q1FZRkt3NERBaG9GQUFRVTM0STNVMTVUMkRPeDRBUTlKRFh4ZGViaENoa0VGRGs5RUVmY2w0K3ZpSHROY3hnZHplWHVwS1VxQWhBTHBmenBEbkNNOGdXQU1lNUVIR1J6Z0FBWUR6SXdNall3TmpJMU1UY3pNREl5V3FBUkdBOHlNREkyTURjd01qRTNNekF5TVZxaElqQWdNQjRHQ1NzR0FRVUZCekFCQmdRUkdBOHlNREUyTURZeU56RTNNekF5TWxxaEl6QWhNQjhHQ1NzR0FRVUZCekFCQWdRU0JCQythbHl6S3ZWTjRKSzhNOU40cnBpRU1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQmdRQ1hITVhsTzB2VXNzQURZZTVKVEE0aG9kVkdxRWNkbXU0SktCaUpYK2ZkNW5pbGc0YlJqVzhpa0tlaGZBU2kwYnJoa2lCdmFkeUVSaVNIWUVFRjdIT2ZsZ28rYzk0TUZxT3I2aUJpUWhlUE1jLzhlZWhVSWRyT0dGOGZ1SWl2SXZOMkEyYkNVbHR6UUJRVnl5R3pmc1ZqeDJQZWpoUTF2eWgxL2tJaFI5QUR2ZlpXa01vdHFhN2hmdEd0V1VnY1BaRXdtclFQWHhZT0l3SnNwRjdMTjRNaGZBNElUOTFZeXR2YVhoNUVUa2thaDNVeUFKdGVZVXR4cjRqSEs3TDhHSlRCajBqU1lTZWxHZ0Y0N0RwWjZPSXNWVFBsbmZNTEVFOE1WeFJaR0lTSXNTdEFYZWdWQXZycnVaTkt1bHZxNWNDL0x5WlRYQ0JDUEY3SEJwN29FOWFWdnQxSnp5SG1Ga0lJY3FwUitkTEg2SDh4T0xjQ0N6aWZXdFQ0bzd6UXVlWGUyZm5kUEJkR2IwdzNmdkVZSTgyTkRIWk1YcTc1QW5ZUG1TWDlsL1J1V0ZzVnJndlNrZXczRHl5MTBUbkNhZHo1QVB6NHJ3a1RUK0Uwd3JBcUJBazJaR1FNd09nK0xpcG91c3FhN1JqN2NRS1BkckpMQ05PVkRYaUpVb3lteFVLZ2dnVXhNSUlGTFRDQ0JTa3dnZ01Sb0FNQ0FRSUNFQzhKRHB2b3hFZ2FxRVZOMFdjcllSNHdEUVlKS29aSWh2Y05BUUVMQlFBd1NqRWhNQjhHQTFVRUF3d1lVMU5NTG1OdmJTQkRNbEJCSUVsRFFTQlNNU0F5TURJMU1SZ3dGZ1lEVlFRS0RBOVRVMHdnUTI5eWNHOXlZWFJwYjI0eEN6QUpCZ05WQkFZVEFsVlRNQjRYRFRJMk1ERXdNakl4TWpVd05Wb1hEVEkzTURFd01qSXhNalV3TkZvd1RURUxNQWtHQTFVRUJoTUNWVk14RVRBUEJnTlZCQW9NQ0ZOVFRDQkRiM3B3TVNzd0tRWURWUVFERENKVFUwd3VZMjl0SUVNeVVFRWdTVU5CSUZJeElFOURVMUFnVW1WemNHOXVaR1Z5TUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUF4ZWY0bWNuNTVTM1BhSGZwYVpGUTNLbVJFbHhQd0t2Um1TbmpsdG41V2ZjYlpvQ0tIcGFlS3F1bWh2bGthMWE0VHBERTZnd3NSRnVWQzNCY2lVdThuT2VWUWZoV0FBM1RJQ1pVYmowU3hyT2Z0blJhK050cm5sQm9rSjBjM0ZxUW1BNnBpMFBlZ3AyZUdjOTZZT3NJaTYrYmp5a2ZIYmdPaGdsSHJRSlZXMTRLaityTWl2VnRKQTBaT09oNis4SEMwTzBESy9YbmtYRG5lcm5VR29hZmx4TTBFbWh6NEo4Uk1tQ3Z4cXAwUnZDMU1HYnk2M3J3cW9CRWVFT2Z5cXRpOGRLM1RERlNwaVJFL1NQV010SjV3ZHFzTEdiczZJaVNRNFFSTDIwc2xaT0JQUEdKckFFbmk5UkowMnRpeG1ncUtLYklIQmx6cFIxc0M0THBiTlN3Q3NvZDg2Y2xiRm5DdUxLZkZISnVOT0lWR3hzTm8zZ0RPek1BY1NYS3JhVUJ1Y2xidHhoRFRxTFRXNEw4WkY1ME8zdkVPdTlUcTViNzdZTnhuSFk4bjhKdUEyM3NXV1R2SHdNNXF3ejZFSXlmUVArNVBMRUl6RThEMzAwbE5LL01YYmxDaFdzMlc1cmhNSFBYOHZjLzRKM01oOUc1a3MrRDFNUmNadnNlclFYeEFnTUJBQUdqZ1ljd2dZUXdEQVlEVlIwVEFRSC9CQUl3QURBZkJnTlZIU01FR0RBV2dCUTVQUkJIM0plUHI0aDdUWE1ZSGMzbDdxU2xLakFQQmdrckJnRUZCUWN3QVFVRUFnVUFNQk1HQTFVZEpRUU1NQW9HQ0NzR0FRVUZCd01KTUIwR0ExVWREZ1FXQkJSajh4R2lYZzdOemNVUVVyay84OU0xWm0zSWZqQU9CZ05WSFE4QkFmOEVCQU1DQjRBd0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dJQkFIY0ZCK3k2SnpqNHpQVnNDeGtWUGlqVXN3clBkL1dHYVh4MWcrVkp4R2o2dzJhOTBuQjMvRXdtaVBjd1MxUWZaTTZSZkFDdnQxcTE1S3FabjRjMjZXQ2NzQ0tPdmVZVS84RTFHOWhrWDZ6Ukd6N2hRSW1vR015SjU2QXlaclV1RjcveE9VMGEvV3h6dnZZQU5uRGoxVjk1MmRaeXdUSk05SVdwSFVLNFJvS0FNOFZvTExzUzVmd3lub2xmbjlEK240dHJYQVJlZEo5UUcvRUZLUmtWbkZES0FzUlcrUGdKcFhoM0ViUGtrWXJseWlxMjRiTEZzU0c5b29XR09LT3N1RG9DT1FBUFh0WXhGTGIrdWpxcW9McndVMDd5OHlwUDJHU0ZnaFI1V3R4UGY0dlVVOEk5ZXNDMnByMkVLdXNZTk95U012c0F0V25qWHhvNnNaTlJ5VmhTbUpYUU5oNnZtdDFrYW9ZTFhtTlp0SUpPcDRyOHJmZERPVU54VVVuYng4ZENrY3BnUmE5RFcybjhTaEU4TWZaOE93K0FuUlhBVzE3d3FCVWdKUVgxN1VYOFJoeitlN24yVFN4QkpLUmdyNlB6NitPNDlYR0R5RW05a0JjLzZOaVJqalJZTm9iZjFjNjJKY1dUV2ZkendUTUJGUHN3YjR5NUJlazkwbnRvUGpiMitleDRLdnV4K3ZCQ2RESHVtdGdiU0c0WXNmaWUwQ3ZKeEkvN1BIclB4K1FmMHFkcUhjTXowOWJCeXJYb0lwTk1ybDgwanU5cGU5dDh6R1gxTWJSVmlWV0NUc2h1eWNQYlQ1RzdYdGRGVTFRZWZXaE05MXdDMmluZHRYWXNOZzk2aXhGSGpPMWo0S09yTk5rYXhiQkZ1YnFjNXFWeUJOMjJ1Q0hla01kbnkKNE1JSUhvd29CQUtDQ0I1d3dnZ2VZQmdrckJnRUZCUWN3QVFFRWdnZUpNSUlIaFRDQng2SVdCQlRNdmhUNTlQTmc5K2dXb2d3ZGpOV25rSE5YNFJnUE1qQXlOakEyTWpVeE56TXdNakphTUhjd2RUQk5NQWtHQlNzT0F3SWFCUUFFRkthaUt0REhIckRSY0dvUGQ4Vnp5YU1yMTNGb0JCVDhLa3AxT29ENm1XT1Q4SE5YN0w2VHNIM0Rld0lVSnl0anlNd2RUUzJiaEZGeWJQU2NYakpScnQ2QUFCZ1BNakF5TmpBMk1qVXhOek13TWpKYW9CRVlEekl3TWpZd056QXlNVGN6TURJeFdxRWpNQ0V3SHdZSkt3WUJCUVVITUFFQ0JCSUVFTHZZcW1vRnJGdi9QYWJ1V1BIaWNzRXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnR0JBRVBTclRxVDBObFd3ZkpvVWxock1RaWZXOVJ6YW5ZMCttTmNlanhQS3drQlRTbVlad0EyTmJ2c2RJV0lvUUI1OWFMbEJmTUh5QVpCdDExZFRhemxKbHQxeFpybDFoc004cGM3ZzZQN1IvQjg4Mkd4QVpET1BBaWlKSFlyK3ROV0lZc1Z3Ykl4NUxnUEdGcXdwMGdNVXJ6d21Kc1JvZk5CK2RRTzJBRUdFQ2hwVkhQYnU5V2Jkcm4ydC9wMi9GM09tV1lDc0pFaC9KY3hNVkdXVFppUkhRVjhvd2tBZHhkUVN5YlZHeEh6eWliQWsvVyt6SzduU2VjQUpuemc1SU9tRmdMZVEyTWtPUUcwWDdFYVp0OHFLMHRSQTdDNFVYTlhNWWdudC9sRjhOaHhFUXRGblF6REIzUU9adWRLMnI1YWlST0VDUzl3ekZGdS95cWZ3a01zNFBleTJNcU05bFdSU1FUdVVzVkxRNktoTGgwV2hLc1I0NnRzV0FRdS84bU9jaFozVzhQWVUwTHF0Q0R4U3FkbmxRdG9FdVptZTI2cURadTkxRXh5YnlQdkVvSFhHWjZNNkxUaEplSUJuS3pZSTlTeVRYYWRDOVN3V1VHeklFYU1hYlNWbGp4b2VTWTNBMVpMK0tCcG5sQkY0T0kzZTJnTTUwRTgwZDcxYytOR2ZLQ0NCU013Z2dVZk1JSUZHekNDQXdPZ0F3SUJBZ0lRWGZqNzJsa1U4YWFkR0M4aGRGTkpxekFOQmdrcWhraUc5dzBCQVFzRkFEQlBNU1l3SkFZRFZRUUREQjFUVTB3dVkyOXRJRU15VUVFZ1VsTkJJRkp2YjNRZ1EwRWdNakF5TlRFWU1CWUdBMVVFQ2d3UFUxTk1JRU52Y25CdmNtRjBhVzl1TVFzd0NRWURWUVFHRXdKVlV6QWVGdzB5TmpBME1UWXhOREl6TVROYUZ3MHlOekEwTVRZeE5ESXpNVEphTUVveEN6QUpCZ05WQkFZVEFsVlRNUkV3RHdZRFZRUUtEQWhUVTB3Z1EyOXljREVvTUNZR0ExVUVBd3dmVTFOTUxtTnZiUzFETWxCQkxWSnZiM3F0TWpBeU5TMVNVMEVnTFNCaU16Q0NBYUl3RFFZSktvZklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU1ENlBYRWxTMk5mek01R09MYUYzNEJHUTExb0tsazNwTlBYRjZTRWN3eURoRzJyaDdDeG1xM0k5ejVvanA5TitSc0pMeExDUks4M2o3VzZJRHJJZTRjYU9BbURVYXFaTHhHU1B1UUJ4WENsRnN3YUhkMXQxV2hzdFkyVUxuZTlhTXkzeVh1ZmdwWE4zc0lwb1l5Yk5vVUJkR1VBcTNINm5tbFUrbUl1eVJndjd0TTNrcjRkUGc2eElHTzhWQ1A3a29QUXcweXlxVEJnR2h2V2w3TTV1OFdzVldyYWphOEU3SEhhcEc0eVdJcnUvUTJLYjR4OFdKdkJIMU9YQ3VPS1VCS3V6elpTQnVSdExRV0QrME1OY0ZYMWIvWGM1dk51cmZ5UjM3Zko1MFBWdnFMdTlTaDFOcWpqNDZGMG5ZdjNuZDd1aExuUmJZb0lxN0FtN3ZKSlhmYjVoL2ZwUVBSb040MVVWQ29DYllDSWZVL3ZPNFYvU01CNDI4YWoyTzgzWUxURDFOTlpzRzRhZ25sdjNjbHowektTdGN1MEtaeFBhV3Y4NDRaWXduTWpPQTlKTnJNVndPUVJUeHR1eU13QURsSmZFUWppMjMrdEZpOEc3VEJqaWFiOXpya2FwTVl5SklIdG1VQ3FTYWNqclV5cmc4dGYzUTk4ak0wblUyUEpsd0lEQVFBQm8zZ3dkakFmQmdOVkhTTUVHREFXZ0JUOEtrcDFPb0Q2bVdPVDhITlg3TDZUc0gzRGV6QVBCZ2tyQmdFRkJRY3dBUVVFQWdVQU1CTUdBMVVkSlFRTU1Bb0dDQ3NHQVFVRkJ3TUpNQjBHQTFVZERnUVdCQlRNdmhUNTlQTmc5K2dXb2d3ZGpOV25rSE5YNFRBT0JnTlZIUThCQWY4RUJBTUNCNEF3RFFZSktvWklodmNOQVFFTEJRQURnZ0lCQUdReWIvcDhKb09KVzdZVExtaHRUdDJyT3pNZ2xMYnFBcWN1eGFlcnhzbDhkOGNpU3lTV2FzU3BtK21YRTNVcHNiL1Q4RUkrQyt0a1ZLNFlleUlXVDh3T1VzL3FlWWgvVVA3UjBiRzhRUzIrSmZTNHlsT3pEMVFXcDNLcElhZzlNeURUY3AyK3VXSm9oWjFucVR1ZGhqNVZTVFJKYVpCQ2JQUmJQT21hbFl3czE0b0pmU0dXcmd1eitkcG5UZnhQbjhyL0hoTGVZRHNCN1p1NGs1VWIxb1p2ZElmZ2h2enpMMHFyVGN2c3RVS3hTSjlTd3EyS3ZIelVtank2K3VGS2hzenRCTjhrSE1ZRGV3M3ZFWHJNMThKbVRZejJMRjdYa2JqWVJWZXVLWVlZaDYwL2NWWnRhQUJVR2h6Zk5WV2FxQWU4STB2K2ZuQkFwbzE0NUZFODVpMUU5U205UzREcm1qdUJFNTBCeVZtOEVMWXpwVEdWQTcvVHZaMlpXTUhwUmhZbVE5TFluT21BZ1lQOWtmQXdnaVdlbmZxZ0k5R2VqQ0xMSmZIK2NOZzZCZ0J2RGpaYVgzWk0xVjZMSzM2eEVob1lhckUzTDcxOUlzV3NSbGg1cVEvaFlvNkhJbi82LzR2YmdIVG9pL3h2Z1RUbDNhVjhNN282ODZnV2sxcXA5Wkd1cVNweGovdFlkWFI1b1dxT2ZjVVA0RnVCYjNxdllsdkVrTElaUVFZMkp0UHRWZHdsVFg5RU1OdkNaV253dVByZ1lKNzEvWFlWeWRaS2ZWZzRMaTZmc1BRWDM4dkNHRzhiN2VlYTFVMmNQRUJHQktHUkpObU85VjQ1aktiQjlBdFdkYU80b2x1eDV6RHVqQW9JZkd0YlJRbTNFbktuckRiM1RlcnBvT1B1AAAAw2p1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2g2dRd98OiTr4ZjAkHnnw6GAAAAe2Nib3KlamV4Y2x1c2lvbnOBomVzdGFydBghZmxlbmd0aBlxq2RuYW1lbmp1bWJmIG1hbmlmZXN0Y2FsZ2ZzaGEyNTZkaGFzaFggViPKYpkKdxMpp+l7JT+SvohMOjuEyXiZP9MCCxJJY4RjcGFkSAAAAAAAAAAAAAADGmp1bWIAAAAnanVtZGMyY2wAEQAQgAAAqgA4m3EDYzJwYS5jbGFpbS52MgAAAALrY2JvcqZqaW5zdGFuY2VJRHgseG1wOmlpZDo1ZWU1Mjg0YS1iODMyLTRmZjItOTkwMS1kY2QyY2Y5YzdiZWV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+kZG5hbWV4GE9wZW5BSSBNZWRpYSBTZXJ2aWNlIEFQSWRpY29uomN1cmx4JHNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaWNvbmRoYXNoWCAKZzp3G/yvh/jILxoCUH9KG6Nm5I/p8vgOL7g0Dw110HdvcmcuY29udGVudGF1dGguYzJwYV9yc2YwLjc5LjJrc3BlY1ZlcnNpb25lMi4yLjBpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjc5Mzg2OGZlLThkMGUtNGNkYS05Zjk3LTM1OGQ5NjcyMjZkNy9jMnBhLnNpZ25hdHVyZXJjcmVhdGVkX2Fzc2VydGlvbnOEomN1cmx4JHNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaWNvbmRoYXNoWCAKZzp3G/yvh/jILxoCUH9KG6Nm5I/p8vgOL7g0Dw110KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggwcy1VO+ELhIG9QjPGssSwP5scVt9qVIN3VobXl41Q16iY3VybHgyc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5jZXJ0aWZpY2F0ZS1zdGF0dXNkaGFzaFggR0vQKl2vH19+IzeCdEr08Ys8d7YoB0ZsZQ1uLfT4fKCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggP2m3OJNnsFMySCwT6dbvixAnzQgSTaAgXaKKS02oHNpoZGM6dGl0bGVpaW1hZ2UucG5nY2FsZ2ZzaGEyNTZkaGFzaFggP2m3OJNnsFMySCwT6dbvixAnzQgSTaAgXaKKS02oHNpoZGM6dGl0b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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" alt="Artesha Banner"/>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-left reveal">
+      <div class="hero-eyebrow"><span class="dot"></span> Digital Graphic Designer</div>
+      <h1 class="hero-h1">
+        <span class="line1">Crafting Visual</span>
+        <span class="line2">Identities</span>
+        <span class="line3">&amp; Premium Designs</span>
+      </h1>
+      <p class="hero-sub">Transforming ideas into high-impact visual experiences, brand identities, and modern graphic solutions.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('portfolio').scrollIntoView({behavior:'smooth'})">Explore Works</button>
+        <button class="btn-secondary" onclick="document.getElementById('customize').scrollIntoView({behavior:'smooth'})">Try Customizer</button>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">250+</div>
+          <div class="stat-label">Projects Done</div>
+        </div>
+        <div>
+          <div class="stat-num">99%</div>
+          <div class="stat-label">Client Satisfaction</div>
+        </div>
+        <div>
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right reveal">
+      <div class="hero-tag-grid">
+        <div class="hero-tag">
+          <div class="ht-icon">🎨</div>
+          <div class="ht-name">Brand Identity</div>
+          <div class="ht-sub">Logos, Guidelines &amp; Style</div>
+        </div>
+        <div class="hero-tag">
+          <div class="ht-icon">🚀</div>
+          <div class="ht-name">Digital Banners</div>
+          <div class="ht-sub">Social, Ads &amp; Websites</div>
+        </div>
+        <div class="hero-tag">
+          <div class="ht-icon">✨</div>
+          <div class="ht-name">Typography</div>
+          <div class="ht-sub">Custom Layouts &amp; Fonts</div>
+        </div>
+        <div class="hero-tag">
+          <div class="ht-icon">📐</div>
+          <div class="ht-name">UI/UX Visuals</div>
+          <div class="ht-sub">Modern Web Assets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header reveal">
+    <div class="section-eyebrow">What I Offer</div>
+    <h2 class="section-title">My <span>Services</span></h2>
+    <p class="section-sub">Comprehensive graphic design services tailored to elevate your business aesthetic.</p>
+  </div>
+
+  <div class="services-grid reveal">
+    <!-- SERVICE ITEM 1 -->
+    <div class="service-card">
+      <div class="service-icon">💎</div>
+      <h3 class="service-name">Logo Design</h3>
+      <p class="service-desc">Unique and timeless logos designed to make your brand instantly recognizable and memorable.</p>
+      <div class="service-price">
+        <span class="price-from">Starting at</span>
+        <span class="price-val">$150</span>
+      </div>
+      <a href="#contact" class="service-link">Get Started &rarr;</a>
+    </div>
+
+    <!-- SERVICE ITEM 2 -->
+    <div class="service-card">
+      <div class="service-icon">🌐</div>
+      <h3 class="service-name">Social Banners</h3>
+      <p class="service-desc">Eye-catching social media banners, headers, and ad creatives for maximum engagement.</p>
+      <div class="service-price">
+        <span class="price-from">Starting at</span>
+        <span class="price-val">$80</span>
+      </div>
+      <a href="#contact" class="service-link">Get Started &rarr;</a>
+    </div>
+
+    <!-- SERVICE ITEM 3 -->
+    <div class="service-card">
+      <div class="service-icon">🎯</div>
+      <h3 class="service-name">Brand Identity</h3>
+      <p class="service-desc">Complete corporate branding packages including color schemes, fonts, and brand books.</p>
+      <div class="service-price">
+        <span class="price-from">Starting at</span>
+        <span class="price-val">$350</span>
+      </div>
+      <a href="#contact" class="service-link">Get Started &rarr;</a>
+    </div>
+
+    <!-- [নতুন সার্ভিস সেকশন যোগ করার জন্য নিচের ব্লকটি কপি-পেস্ট করুন] -->
+    <!-- SERVICE ITEM START -->
+    <div class="service-card">
+      <div class="service-icon">📦</div>
+      <h3 class="service-name">Packaging Design</h3>
+      <p class="service-desc">Creative product label and packaging designs crafted for maximum shelf appeal.</p>
+      <div class="service-price">
+        <span class="price-from">Starting at</span>
+        <span class="price-val">$200</span>
+      </div>
+      <a href="#contact" class="service-link">Get Started &rarr;</a>
+    </div>
+    <!-- SERVICE ITEM END -->
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="section-header reveal">
+    <div class="section-eyebrow">Selected Works</div>
+    <h2 class="section-title">Design <span>Portfolio</span></h2>
+    <p class="section-sub">A showcase of recent graphic design projects across branding, banners, and digital assets.</p>
+  </div>
+
+  <!-- Portfolio Filters -->
+  <div class="portfolio-filter reveal">
+    <button class="filter-btn active" onclick="filterPortfolio('all')">All</button>
+    <button class="filter-btn" onclick="filterPortfolio('branding')">Branding</button>
+    <button class="filter-btn" onclick="filterPortfolio('banner')">Banners</button>
+    <button class="filter-btn" onclick="filterPortfolio('typography')">Typography</button>
+  </div>
+
+  <!-- Portfolio Dashboard -->
+  <div class="portfolio-dashboard reveal" id="portfolio-dashboard">
+    <div class="portfolio-dashboard-header">
+      <span>Portfolio Dashboard</span>
+      <h3>Manage Design Images</h3>
+    </div>
+    <div class="portfolio-dashboard-body" id="portfolio-dashboard-body"></div>
+  </div>
+
+  <!-- Portfolio Grid Wrapper -->
+  <div class="portfolio-grid reveal">
+    
+    <!-- PORTFOLIO ITEM 1 -->
+    <div class="portfolio-card" data-category="branding">
+      <div class="portfolio-img" style="background-color:#1e1b4b;">✨</div>
+      <div class="portfolio-overlay">
+        <div class="po-tag">Branding</div>
+        <div class="po-name">Cyberpunk Brand Identity</div>
+        <div class="po-view">View Details &rarr;</div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO ITEM 2 -->
+    <div class="portfolio-card" data-category="banner">
+      <div class="portfolio-img" style="background-color:#064e3b;">🚀</div>
+      <div class="portfolio-overlay">
+        <div class="po-tag">Banner</div>
+        <div class="po-name">Futuristic Web Banner</div>
+        <div class="po-view">View Details &rarr;</div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO ITEM 3 -->
+    <div class="portfolio-card" data-category="typography">
+      <div class="portfolio-img" style="background-color:#831843;">✒️</div>
+      <div class="portfolio-overlay">
+        <div class="po-tag">Typography</div>
+        <div class="po-name">Minimal Serif Poster</div>
+        <div class="po-view">View Details &rarr;</div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO ITEM 4 -->
+    <div class="portfolio-card" data-category="branding">
+      <div class="portfolio-img" style="background-color:#312e81;">💎</div>
+      <div class="portfolio-overlay">
+        <div class="po-tag">Branding</div>
+        <div class="po-name">Luxury Gold Logo</div>
+        <div class="po-view">View Details &rarr;</div>
+      </div>
+    </div>
+
+    <!-- [নতুন পোর্টফোলিও ডিজাইন যোগ করার নিয়ম:
+         ১. নিচের ITEM START থেকে END ব্লকটি কপি করুন।
+         ২. data-category="branding" (বা banner/typography) পরিবর্তন করুন।
+         ৩. ছবি বা ব্যাকগ্রাউন্ড ডিজাইন পরিবর্তন করুন।] -->
+    
+    <!-- PORTFOLIO ITEM START -->
+    <div class="portfolio-card" data-category="banner">
+      <div class="portfolio-img" style="background-color:#4c1d95;">🎨</div>
+      <div class="portfolio-overlay">
+        <div class="po-tag">Banner</div>
+        <div class="po-name">Social Media Pack</div>
+        <div class="po-view">View Details &rarr;</div>
+      </div>
+    </div>
+    <!-- PORTFOLIO ITEM END -->
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal">
+    <div class="about-img-wrap">
+      <!-- Image Placeholder -->
+      <div style="width:100%;height:380px;background:linear-gradient(135deg,#0f172a,#1e1b4b);display:flex;align-items:center;justify-content:center;font-size:5rem;">👨‍🎨</div>
+      <div class="about-badge">
+        <div class="ab-num">5+ Years</div>
+        <div class="ab-label">Creative Experience</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-right reveal">
+    <div class="section-eyebrow">About Me</div>
+    <h2 class="section-title">Passionate <span>Designer</span></h2>
+    <p style="color:var(--muted);line-height:1.75;">I specialize in creating visually striking and purpose-driven designs. Combining modern trends with fundamental design principles to create engaging visual stories.</p>
+    
+    <div class="skill-bars">
+      <div class="skill-bar-wrap">
+        <div class="skill-bar-header">
+          <span>Brand Identity &amp; Logo Design</span>
+          <span>95%</span>
+        </div>
+        <div class="skill-bar-track">
+          <div class="skill-bar-fill animated" style="transform: scaleX(0.95);"></div>
+        </div>
+      </div>
+
+      <div class="skill-bar-wrap">
+        <div class="skill-bar-header">
+          <span>Banner &amp; Social Media Layouts</span>
+          <span>90%</span>
+        </div>
+        <div class="skill-bar-track">
+          <div class="skill-bar-fill animated" style="transform: scaleX(0.90);"></div>
+        </div>
+      </div>
+
+      <div class="skill-bar-wrap">
+        <div class="skill-bar-header">
+          <span>Typography &amp; Composition</span>
+          <span>88%</span>
+        </div>
+        <div class="skill-bar-track">
+          <div class="skill-bar-fill animated" style="transform: scaleX(0.88);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMIZE BANNER SECTION -->
+<section id="customize">
+  <div class="section-header reveal">
+    <div class="section-eyebrow">Live Playground</div>
+    <h2 class="section-title">Customize <span>Banner</span></h2>
+    <p class="section-sub">Test colors and text live to preview your custom banner design.</p>
+  </div>
+
+  <div class="customize-box reveal">
+    <div class="cust-banner-preview" id="preview-box">
+      <div class="banner-text-overlay">
+        <h3 id="prev-title">ARTESHA DESIGN</h3>
+        <p id="prev-sub">Transforming Ideas into Visual Perfection</p>
+      </div>
+    </div>
+
+    <div class="cust-controls">
+      <div class="cust-control-group">
+        <label class="cust-label">Theme Preset</label>
+        <select class="cust-select" id="theme-select" onchange="updatePreset(this.value)">
+          <option value="cyber">Cyber Purple</option>
+          <option value="ocean">Ocean Cyan</option>
+          <option value="sunset">Sunset Pink</option>
+          <option value="gold">Dark Gold</option>
+        </select>
+      </div>
+
+      <div class="cust-control-group">
+        <label class="cust-label">Bg Color</label>
+        <input type="color" class="cust-color" id="bg-color-picker" value="#060f2e" onchange="updateBgColor(this.value)">
+      </div>
+
+      <div class="cust-control-group">
+        <label class="cust-label">Main Heading</label>
+        <input type="text" class="cust-text-input" id="title-input" value="ARTESHA DESIGN" oninput="document.getElementById('prev-title').innerText = this.value">
+      </div>
+
+      <div class="cust-control-group">
+        <label class="cust-label">Subheading</label>
+        <input type="text" class="cust-text-input" id="sub-input" value="Transforming Ideas into Visual Perfection" oninput="document.getElementById('prev-sub').innerText = this.value">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <div class="section-eyebrow">Get In Touch</div>
+    <h2 class="section-title">Let's <span>Work Together</span></h2>
+    <p class="section-sub">Have a project in mind or want to discuss a new design idea? Reach out today!</p>
+  </div>
+
+  <div class="contact-wrap reveal">
+    <div class="contact-info">
+      <h3>Let's create something extraordinary.</h3>
+      <p>Fill out the form or reach out directly via social channels or email.</p>
+      
+      <div class="contact-method">
+        <div class="cm-icon">✉️</div>
+        <div>
+          <div class="cm-label">Email Me</div>
+          <div class="cm-val">artesha.design@gmail.com</div>
+        </div>
+      </div>
+
+      <div class="contact-method">
+        <div class="cm-icon">📍</div>
+        <div>
+          <div class="cm-label">Location</div>
+          <div class="cm-val">Sylhet, Bangladesh</div>
+        </div>
+      </div>
+    </div>
+
+    <form class="contact-form" onsubmit="event.preventDefault(); alert('Message sent successfully!');">
+      <input type="text" class="form-input" placeholder="Your Name" required/>
+      <input type="email" class="form-input" placeholder="Your Email" required/>
+      <textarea class="form-textarea" placeholder="Project Details or Message" required></textarea>
+      <button type="submit" class="form-submit">Send Message</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ARTESHA</div>
+  <div class="footer-copy">&copy; 2026 Artesha Designer. All rights reserved.</div>
+  <div class="social-links">
+    <a href="#" class="social-link">🎨</a>
+    <a href="#" class="social-link">🌐</a>
+    <a href="#" class="social-link">📱</a>
+  </div>
+</footer>
+
+<!-- ── JAVASCRIPT FOR INTERACTIVITY & CANVAS ── -->
+<script>
+  /* 1. Canvas Interactive Particles (3D Background) */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+  let particles = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.4;
+      this.speedY = (Math.random() - 0.5) * 0.4;
+      this.alpha = Math.random() * 0.5 + 0.2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0) this.x = width;
+      if (this.x > width) this.x = 0;
+      if (this.y < 0) this.y = height;
+      if (this.y > height) this.y = 0;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(168, 85, 247, ${this.alpha})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 60; i++) {
+    particles.push(new Particle());
+  }
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, width, height);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animateCanvas);
+  }
+  animateCanvas();
+
+  /* 2. Scroll Reveal Effects */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* 3. Portfolio Filter Function */
+  let activePortfolioFilter = 'all';
+
+  function filterPortfolio(category) {
+    activePortfolioFilter = category;
+    const cards = document.querySelectorAll('.portfolio-card');
+    const btns = document.querySelectorAll('.filter-btn');
+    const clickedBtn = (typeof event !== 'undefined' && event && event.target && event.target.classList && event.target.classList.contains('filter-btn')) ? event.target : null;
+
+    btns.forEach(btn => {
+      const isActive = clickedBtn ? btn === clickedBtn : btn.textContent.trim().toLowerCase() === (category === 'all' ? 'all' : category);
+      btn.classList.toggle('active', isActive);
+    });
+
+    cards.forEach(card => {
+      const shouldShow = category === 'all' || card.getAttribute('data-category') === category;
+      card.style.display = shouldShow ? 'block' : 'none';
+    });
+  }
+
+  /* 4. Portfolio Image Manager (Local Storage + Upload + Delete) */
+  const portfolioStorageKey = 'arteshaPortfolioItems';
+  const defaultPortfolioItems = [
+    { id: 'portfolio-default-1', category: 'branding', tag: 'Branding', name: 'Cyberpunk Brand Identity', bgColor: '#1e1b4b', emoji: '✨' },
+    { id: 'portfolio-default-2', category: 'banner', tag: 'Banner', name: 'Futuristic Web Banner', bgColor: '#064e3b', emoji: '🚀' },
+    { id: 'portfolio-default-3', category: 'typography', tag: 'Typography', name: 'Minimal Serif Poster', bgColor: '#831843', emoji: '✒️' },
+    { id: 'portfolio-default-4', category: 'branding', tag: 'Branding', name: 'Luxury Gold Logo', bgColor: '#312e81', emoji: '💎' },
+    { id: 'portfolio-default-5', category: 'banner', tag: 'Banner', name: 'Social Media Pack', bgColor: '#4c1d95', emoji: '🎨' }
+  ];
+
+  function getStoredPortfolioItems() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(portfolioStorageKey));
+      if (Array.isArray(stored) && stored.length) return stored;
+    } catch (error) {
+      console.warn('Portfolio cache not available:', error);
+    }
+    return defaultPortfolioItems;
+  }
+
+  let portfolioItems = getStoredPortfolioItems();
+
+  function savePortfolioItems() {
+    try {
+      localStorage.setItem(portfolioStorageKey, JSON.stringify(portfolioItems));
+    } catch (error) {
+      console.warn('Unable to save portfolio items:', error);
+    }
+  }
+
+  function createPortfolioCard(item) {
+    const card = document.createElement('div');
+    card.className = 'portfolio-card';
+    card.dataset.category = item.category;
+    card.dataset.id = item.id;
+
+    const img = document.createElement('div');
+    img.className = 'portfolio-img';
+
+    if (item.image) {
+      img.style.backgroundImage = `url('${item.image}')`;
+      img.style.backgroundSize = 'cover';
+      img.style.backgroundPosition = 'center';
+      img.style.backgroundRepeat = 'no-repeat';
+    } else {
+      img.style.backgroundColor = item.bgColor || '#1e1b4b';
+      img.textContent = item.emoji || '✦';
+    }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'portfolio-overlay';
+    overlay.innerHTML = `
+      <div class="po-tag">${item.tag || item.category}</div>
+      <div class="po-name">${item.name || 'Portfolio Item'}</div>
+      <div class="po-view">View Details &rarr;</div>
+    `;
+
+    card.appendChild(img);
+    card.appendChild(overlay);
+    return card;
+  }
+
+  function renderPortfolioCards() {
+    const grid = document.querySelector('.portfolio-grid');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    portfolioItems.forEach(item => {
+      if (item && item.category) {
+        grid.appendChild(createPortfolioCard(item));
+      }
+    });
+
+    if (typeof filterPortfolio === 'function') {
+      filterPortfolio(activePortfolioFilter);
+    }
+    renderPortfolioManagerList();
+  }
+
+  function removePortfolioItem(itemId) {
+    portfolioItems = portfolioItems.filter(item => item.id !== itemId);
+    savePortfolioItems();
+    renderPortfolioCards();
+  }
+
+  function addPortfolioItem(item) {
+    if (!item || !item.category || (!item.image && !item.bgColor)) return;
+
+    portfolioItems.unshift({
+      id: `portfolio-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      tag: item.tag || item.category,
+      name: item.name || 'New Project',
+      category: item.category,
+      image: item.image || '',
+      bgColor: item.bgColor || '#1e1b4b',
+      emoji: item.emoji || '✦'
+    });
+
+    savePortfolioItems();
+    renderPortfolioCards();
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createPortfolioManagerControls() {
+    const dashboardBody = document.getElementById('portfolio-dashboard-body');
+    if (!dashboardBody || document.getElementById('portfolio-manager-controls')) return;
+
+    const controls = document.createElement('div');
+    controls.id = 'portfolio-manager-controls';
+    controls.setAttribute('style', 'display:flex; flex-wrap:wrap; justify-content:center; gap:12px; align-items:center;');
+    controls.innerHTML = `
+      <input id="portfolio-upload" type="file" accept=".png,.jpg,.jpeg,.webp" multiple style="color: #f0f4ff; background: rgba(13,26,58,0.8); border: 1px solid rgba(168,85,247,0.2); border-radius: 10px; padding: 8px 12px; max-width: 220px;" />
+      <select id="portfolio-category" style="background: rgba(13,26,58,0.8); border: 1px solid rgba(168,85,247,0.2); color: #f0f4ff; border-radius: 10px; padding: 8px 12px;">
+        <option value="branding">Branding</option>
+        <option value="banner">Banner</option>
+        <option value="typography">Typography</option>
+      </select>
+      <input id="portfolio-name" type="text" placeholder="Project name" style="width: 180px; background: rgba(13,26,58,0.8); border: 1px solid rgba(168,85,247,0.2); color: #f0f4ff; border-radius: 10px; padding: 8px 12px; outline: none;" />
+      <input id="portfolio-url" type="url" placeholder="Image URL" style="width: 220px; background: rgba(13,26,58,0.8); border: 1px solid rgba(168,85,247,0.2); color: #f0f4ff; border-radius: 10px; padding: 8px 12px; outline: none;" />
+      <button type="button" id="add-portfolio-url" style="background: linear-gradient(135deg, #a855f7, #06b6d4); border: none; color: white; border-radius: 999px; padding: 9px 18px; cursor:pointer;">Add Image</button>
+      <button type="button" id="reset-portfolio" style="background: transparent; border: 1px solid rgba(168,85,247,0.35); color: #f0f4ff; border-radius: 999px; padding: 9px 18px; cursor:pointer;">Reset Default</button>
+    `;
+
+    dashboardBody.appendChild(controls);
+
+    const uploadInput = document.getElementById('portfolio-upload');
+    uploadInput.addEventListener('change', async (event) => {
+      const files = Array.from(event.target.files || []);
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        const dataUrl = await readFileAsDataUrl(file);
+        addPortfolioItem({
+          category: document.getElementById('portfolio-category').value,
+          tag: document.getElementById('portfolio-category').value,
+          name: document.getElementById('portfolio-name').value || file.name.replace(/\.[^/.]+$/, ''),
+          image: dataUrl,
+          bgColor: '#1e1b4b',
+          emoji: '✦'
+        });
+      }
+      event.target.value = '';
+    });
+
+    document.getElementById('add-portfolio-url').addEventListener('click', () => {
+      const url = document.getElementById('portfolio-url').value.trim();
+      const category = document.getElementById('portfolio-category').value;
+      const name = document.getElementById('portfolio-name').value.trim() || 'Custom Portfolio Design';
+
+      if (!url) return;
+
+      addPortfolioItem({
+        category,
+        tag: category,
+        name,
+        image: url,
+        bgColor: '#1e1b4b',
+        emoji: '✦'
+      });
+
+      document.getElementById('portfolio-url').value = '';
+      document.getElementById('portfolio-name').value = '';
+    });
+
+    document.getElementById('reset-portfolio').addEventListener('click', () => {
+      portfolioItems = [...defaultPortfolioItems];
+      savePortfolioItems();
+      renderPortfolioCards();
+    });
+
+    const managerList = document.createElement('div');
+    managerList.id = 'portfolio-manager-list';
+    managerList.setAttribute('style', 'display:flex; flex-direction:column; gap:8px;');
+    dashboardBody.appendChild(managerList);
+  }
+
+  function renderPortfolioManagerList() {
+    const managerList = document.getElementById('portfolio-manager-list');
+    if (!managerList) return;
+
+    managerList.innerHTML = '';
+
+    portfolioItems.forEach(item => {
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.alignItems = 'center';
+      row.style.justifyContent = 'space-between';
+      row.style.gap = '12px';
+      row.style.padding = '8px 12px';
+      row.style.borderRadius = '10px';
+      row.style.background = 'rgba(13, 26, 58, 0.55)';
+      row.style.border = '1px solid rgba(168, 85, 247, 0.14)';
+      row.style.color = '#f0f4ff';
+      row.style.fontSize = '0.8rem';
+
+      const label = document.createElement('span');
+      label.textContent = `${item.name || 'Portfolio Item'} (${item.category})`;
+
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.textContent = 'Delete';
+      removeButton.style.background = 'transparent';
+      removeButton.style.border = '1px solid rgba(244, 114, 182, 0.5)';
+      removeButton.style.borderRadius = '999px';
+      removeButton.style.color = '#f0f4ff';
+      removeButton.style.padding = '6px 12px';
+      removeButton.style.cursor = 'pointer';
+      removeButton.addEventListener('click', () => removePortfolioItem(item.id));
+
+      row.appendChild(label);
+      row.appendChild(removeButton);
+      managerList.appendChild(row);
+    });
+  }
+
+  function initializePortfolioManager() {
+    createPortfolioManagerControls();
+    renderPortfolioManagerList();
+    renderPortfolioCards();
+  }
+
+  // Initialize portfolio manager only when authenticated.
+  function showLoginModal(){
+    const m = document.getElementById('login-modal'); if(!m) return; m.classList.remove('hidden'); m.setAttribute('aria-hidden','false'); document.getElementById('login-error').textContent=''; setTimeout(()=>document.getElementById('login-name').focus(),50);
+  }
+  function hideLoginModal(){
+    const m = document.getElementById('login-modal'); if(!m) return; m.classList.add('hidden'); m.setAttribute('aria-hidden','true'); document.getElementById('login-error').textContent='';
+  }
+
+  function addLogoutButton(){
+    const header = document.querySelector('.portfolio-dashboard-header');
+    if(!header) return;
+    if(document.getElementById('dashboard-logout')) return;
+    const btn = document.createElement('button');
+    btn.id = 'dashboard-logout';
+    btn.className = 'logout-btn';
+    btn.textContent = 'Logout';
+    btn.addEventListener('click', () => {
+      sessionStorage.removeItem('loggedIn');
+      // remove manager controls
+      const controls = document.getElementById('portfolio-manager-controls'); if(controls) controls.remove();
+      const list = document.getElementById('portfolio-manager-list'); if(list) list.remove();
+      const dashboardBody = document.getElementById('portfolio-dashboard-body'); if(dashboardBody) dashboardBody.innerHTML = '';
+      // re-check auth to show lock
+      checkAuthAndInit();
+      // scroll to portfolio top
+      document.getElementById('portfolio').scrollIntoView({behavior:'smooth'});
+    });
+    header.appendChild(btn);
+  }
+
+  function handleLoginAttempt(){
+    const name = (document.getElementById('login-name')||{}).value||'';
+    const pass = (document.getElementById('login-pass')||{}).value||'';
+    const err = document.getElementById('login-error');
+    if(name === 'Fatema' && pass === 'fatema432'){
+      sessionStorage.setItem('loggedIn','true');
+      hideLoginModal();
+      initializePortfolioManager();
+      addLogoutButton();
+    } else {
+      if(err) err.textContent = 'Invalid username or password.';
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if(e.target && e.target.id === 'login-submit') handleLoginAttempt();
+    if(e.target && e.target.id === 'login-cancel') hideLoginModal();
+  });
+
+  function checkAuthAndInit(){
+    const logged = sessionStorage.getItem('loggedIn') === 'true';
+    const dashboardBody = document.getElementById('portfolio-dashboard-body');
+    if(logged){
+      initializePortfolioManager();
+      addLogoutButton();
+    } else {
+      if(dashboardBody){
+        dashboardBody.innerHTML = '';
+        const lock = document.createElement('div');
+        lock.className = 'dashboard-lock';
+        lock.innerHTML = '<div style="font-weight:700;margin-bottom:6px;color:var(--white)">Dashboard Locked</div><div style="margin-bottom:12px;color:var(--muted)">Please login to access the portfolio manager.</div><div><button id="open-dashboard-login" class="login-btn">Login</button></div>';
+        dashboardBody.appendChild(lock);
+        const openBtn = document.getElementById('open-dashboard-login');
+        if(openBtn){ openBtn.addEventListener('click', showLoginModal); }
+      }
+    }
+  }
+
+  // wire Enter key on modal
+  document.getElementById('login-pass').addEventListener('keypress', function(e){ if(e.key === 'Enter') handleLoginAttempt(); });
+
+  // run auth check
+  checkAuthAndInit();
+
+  /* ======================
+     SERVICE & ORDER MANAGEMENT
+     ====================== */
+  const servicesKey = 'arteshaServices';
+  const ordersKey = 'arteshaOrders';
+
+  const defaultServices = [
+    { id: 'svc-logo', name: 'Logo Design', desc: 'Unique and timeless logos.', category: 'Logo', price: 25, currency: 'USD', delivery: '3-5 Days', revisions: 2, files: 'PNG, JPG, PDF, AI/EPS', active: true },
+    { id: 'svc-banner', name: 'Banner Design', desc: 'Eye-catching banners and headers.', category: 'Banner', price: 15, currency: 'USD', delivery: '2-4 Days', revisions: 1, files: 'PNG, JPG', active: true },
+    { id: 'svc-social', name: 'Social Media Design', desc: 'Social assets and posts.', category: 'Social', price: 10, currency: 'USD', delivery: '1-3 Days', revisions: 1, files: 'PNG, JPG', active: true },
+    { id: 'svc-identity', name: 'Brand Identity', desc: 'Complete brand identity packages.', category: 'Brand Identity', price: 350, currency: 'USD', delivery: '7-14 Days', revisions: 3, files: 'PNG, JPG, PDF, AI/EPS', active: true }
+  ];
+
+  function getStoredServices(){
+    try{ const s = JSON.parse(localStorage.getItem(servicesKey)); if(Array.isArray(s) && s.length) return s; }catch(e){}
+    return defaultServices.slice();
+  }
+  function saveServices(svcs){ localStorage.setItem(servicesKey, JSON.stringify(svcs)); }
+
+  function renderServicesOnPage(){
+    const grid = document.querySelector('.services-grid');
+    if(!grid) return;
+    const svcs = getStoredServices().filter(s=>s.active);
+    grid.innerHTML = '';
+    svcs.forEach(s=>{
+      const card = document.createElement('div');
+      card.className = 'service-card';
+      card.innerHTML = `
+        <div class="service-icon">💎</div>
+        <h3 class="service-name">${escapeHtml(s.name)}</h3>
+        <p class="service-desc">${escapeHtml(s.desc||'')}</p>
+        <div class="service-price"><span class="price-from">Starting at</span><span class="price-val">${escapeHtml(s.currency||'')}${escapeHtml(s.price||0)}</span></div>
+        <a href="#" class="service-link order-btn" data-id="${s.id}">Get Started &rarr;</a>
+      `;
+      grid.appendChild(card);
+    });
+    // attach order button listeners
+    document.querySelectorAll('.order-btn').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{ e.preventDefault(); const id = btn.dataset.id; openOrderModal(id); });
+    });
+  }
+
+  function escapeHtml(str){ return String(str||'').replace(/[&<>\"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]; }); }
+
+  /* SERVICE MANAGEMENT (admin) */
+  function initializeServiceAndOrderManagement(){
+    const dashboardBody = document.getElementById('portfolio-dashboard-body');
+    if(!dashboardBody) return;
+
+    // create service manager container
+    if(!document.getElementById('service-manager')){
+      const sm = document.createElement('div'); sm.id='service-manager'; sm.style.marginTop='18px';
+      sm.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h4 style="margin:0;font-size:1rem">Service Management</h4><div style="display:flex;gap:8px"><button id="add-service-btn" class="logout-btn">Add Service</button></div></div><div id="service-list"></div>`;
+      dashboardBody.appendChild(sm);
+      document.getElementById('add-service-btn').addEventListener('click', ()=>{ openServiceModal(); });
+    }
+
+    // create order manager container
+    if(!document.getElementById('order-manager')){
+      const om = document.createElement('div'); om.id='order-manager'; om.style.marginTop='18px';
+      om.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h4 style="margin:0;font-size:1rem">Order Management</h4></div><div id="orders-list"></div>`;
+      dashboardBody.appendChild(om);
+    }
+
+    renderServiceList();
+    renderOrdersInDashboard();
+    renderServicesOnPage();
+    // add Banner Management controls for admin
+    addBannerManagerToDashboard();
+  }
+
+  function renderServiceList(){
+    const list = document.getElementById('service-list'); if(!list) return;
+    const svcs = getStoredServices();
+    list.innerHTML = '';
+    svcs.forEach(s=>{
+      const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.gap='12px'; row.style.padding='8px'; row.style.borderRadius='10px'; row.style.background='rgba(13,26,58,0.45)'; row.style.marginBottom='8px';
+      row.innerHTML = `<div style="flex:1"><strong style="display:block">${escapeHtml(s.name)}</strong><small style="color:var(--muted)">${escapeHtml(s.category)} • ${escapeHtml(s.currency||'')}${escapeHtml(s.price||0)}</small></div><div style="display:flex;gap:8px"><button class="svc-edit logout-btn" data-id="${s.id}">Edit</button><button class="svc-del logout-btn" data-id="${s.id}">Delete</button></div>`;
+      list.appendChild(row);
+    });
+    document.querySelectorAll('.svc-edit').forEach(b=>b.addEventListener('click', ()=>{ openServiceModal(b.dataset.id); }));
+    document.querySelectorAll('.svc-del').forEach(b=>b.addEventListener('click', ()=>{ if(confirm('Delete this service?')){ deleteService(b.dataset.id); } }));
+  }
+
+  function openServiceModal(id){
+    const modal = document.getElementById('service-modal'); const form = document.getElementById('service-form'); if(!modal||!form) return;
+    document.getElementById('svc-msg').textContent='';
+    if(id){ const svcs = getStoredServices(); const s = svcs.find(x=>x.id===id); if(s){ document.getElementById('svc-id').value=s.id; document.getElementById('svc-name').value=s.name||''; document.getElementById('svc-desc').value=s.desc||''; document.getElementById('svc-category').value=s.category||''; document.getElementById('svc-price').value=s.price||''; document.getElementById('svc-currency').value=s.currency||''; document.getElementById('svc-delivery').value=s.delivery||''; document.getElementById('svc-revisions').value=s.revisions||0; document.getElementById('svc-files').value=s.files||''; document.getElementById('svc-active').checked=!!s.active; }
+    } else { form.reset(); document.getElementById('svc-id').value=''; document.getElementById('svc-active').checked=true; }
+    modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
+  }
+
+  document.getElementById('svc-cancel').addEventListener('click', ()=>{ const m=document.getElementById('service-modal'); if(m){ m.classList.add('hidden'); m.setAttribute('aria-hidden','true'); }});
+  document.getElementById('svc-save').addEventListener('click', ()=>{
+    const id = document.getElementById('svc-id').value || `svc-${Date.now().toString(16)}`;
+    const svc = { id, name: document.getElementById('svc-name').value.trim(), desc: document.getElementById('svc-desc').value.trim(), category: document.getElementById('svc-category').value.trim(), price: Number(document.getElementById('svc-price').value)||0, currency: document.getElementById('svc-currency').value.trim()||'USD', delivery: document.getElementById('svc-delivery').value.trim(), revisions: Number(document.getElementById('svc-revisions').value)||0, files: document.getElementById('svc-files').value.trim(), active: !!document.getElementById('svc-active').checked };
+    const svcs = getStoredServices();
+    const idx = svcs.findIndex(x=>x.id===id);
+    if(idx>-1) svcs[idx]=svc; else svcs.unshift(svc);
+    saveServices(svcs);
+    document.getElementById('service-modal').classList.add('hidden'); document.getElementById('service-modal').setAttribute('aria-hidden','true');
+    renderServiceList(); renderServicesOnPage(); renderOrdersInDashboard();
+  });
+
+  function deleteService(id){ const svcs = getStoredServices().filter(s=>s.id!==id); saveServices(svcs); renderServiceList(); renderServicesOnPage(); }
+
+  /* ORDER MANAGEMENT */
+  function getStoredOrders(){ try{ const o = JSON.parse(localStorage.getItem(ordersKey)); if(Array.isArray(o)) return o; }catch(e){} return []; }
+  function saveOrders(o){ localStorage.setItem(ordersKey, JSON.stringify(o)); }
+
+  function openOrderModal(serviceId){
+    const modal = document.getElementById('order-modal'); if(!modal) return;
+    const sel = document.getElementById('order-service-select'); sel.innerHTML='';
+    const svcs = getStoredServices();
+    svcs.forEach(s=>{ const opt=document.createElement('option'); opt.value=s.id; opt.textContent = `${s.name} — ${s.currency||''}${s.price||0}`; sel.appendChild(opt); });
+    if(serviceId) sel.value = serviceId;
+    // update totals when quantity or service changes
+    const qty = document.getElementById('order-quantity'); qty.value=1;
+    document.getElementById('order-msg').textContent='';
+    modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
+  }
+
+  document.getElementById('order-cancel').addEventListener('click', ()=>{ const m=document.getElementById('order-modal'); if(m){ m.classList.add('hidden'); m.setAttribute('aria-hidden','true'); }});
+
+  document.getElementById('order-submit').addEventListener('click', async ()=>{
+    const name = document.getElementById('order-client-name').value.trim();
+    const email = document.getElementById('order-client-email').value.trim();
+    const serviceId = document.getElementById('order-service-select').value;
+    const qty = Math.max(1, Number(document.getElementById('order-quantity').value)||1);
+    const req = document.getElementById('order-requirements').value.trim();
+    if(!name || !email || !serviceId || !req){ document.getElementById('order-msg').textContent='Please fill required fields.'; return; }
+    // basic email check
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ document.getElementById('order-msg').textContent='Enter a valid email.'; return; }
+    // read files
+    const filesInput = document.getElementById('order-ref-files'); const files = Array.from(filesInput.files || []).slice(0,3);
+    const refImages = [];
+    for(const f of files){ try{ refImages.push(await readFileAsDataUrl(f)); }catch(e){} }
+    const svcs = getStoredServices(); const svc = svcs.find(s=>s.id===serviceId) || { name:'Service', price:0, currency:'USD' };
+    const order = {
+      id: generateOrderId(), clientName: name, email, phone: document.getElementById('order-client-phone').value.trim(), serviceId: svc.id, serviceName: svc.name, price: Number(svc.price)||0, quantity: qty, total: (Number(svc.price)||0)*qty, requirements: req, color: document.getElementById('order-color').value.trim(), dimensions: document.getElementById('order-dimensions').value.trim(), refs: refImages, notes: '', date: new Date().toISOString(), status: 'Pending', payment: 'Unpaid'
+    };
+    const orders = getStoredOrders(); orders.unshift(order); saveOrders(orders);
+    document.getElementById('order-modal').classList.add('hidden'); document.getElementById('order-modal').setAttribute('aria-hidden','true');
+    // confirmation
+    alert(`Order Submitted Successfully!\nOrder ID: ${order.id}\nService: ${order.serviceName}\nTotal: ${order.currency||''}${order.total}\nStatus: ${order.status}`);
+    renderOrdersInDashboard();
+  });
+
+  function generateOrderId(){ const d = new Date(); const y = d.getFullYear(); const seq = Math.floor(Math.random()*9000)+1000; return `ART-${y}-${seq}`; }
+
+  function renderOrdersInDashboard(){
+    const list = document.getElementById('orders-list'); if(!list) return; const orders = getStoredOrders();
+    list.innerHTML = '';
+    // summary
+    const totalOrders = orders.length; const pending = orders.filter(o=>o.status==='Pending').length; const confirmed = orders.filter(o=>o.status==='Confirmed').length; const completed = orders.filter(o=>o.status==='Completed').length; const revenue = orders.filter(o=>o.payment==='Paid').reduce((sum,o)=>sum+Number(o.total||0),0);
+    const summary = document.createElement('div'); summary.style.display='flex'; summary.style.gap='12px'; summary.style.flexWrap='wrap'; summary.style.marginBottom='8px'; summary.innerHTML = `<div style="background:rgba(13,26,58,0.45);padding:8px 12px;border-radius:8px">Total Orders<br><strong>${totalOrders}</strong></div><div style="background:rgba(13,26,58,0.45);padding:8px 12px;border-radius:8px">Pending<br><strong>${pending}</strong></div><div style="background:rgba(13,26,58,0.45);padding:8px 12px;border-radius:8px">Confirmed<br><strong>${confirmed}</strong></div><div style="background:rgba(13,26,58,0.45);padding:8px 12px;border-radius:8px">Completed<br><strong>${completed}</strong></div><div style="background:rgba(13,26,58,0.45);padding:8px 12px;border-radius:8px">Revenue<br><strong>${revenue}</strong></div>`;
+    list.appendChild(summary);
+
+    orders.forEach(o=>{
+      const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.padding='8px'; row.style.marginTop='8px'; row.style.borderRadius='10px'; row.style.background='rgba(13,26,58,0.45)';
+      row.innerHTML = `<div style="flex:1"><strong>${escapeHtml(o.clientName)}</strong><div style="color:var(--muted);font-size:.85rem">${escapeHtml(o.serviceName)} • ${escapeHtml(o.date.split('T')[0]||'')}</div></div><div style="text-align:right"><div>${escapeHtml(o.currency||'')}${escapeHtml(o.total||0)}</div><div style="color:var(--muted);font-size:.85rem">${escapeHtml(o.status)} / ${escapeHtml(o.payment)}</div><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end"><button class="order-view logout-btn" data-id="${o.id}">View</button><button class="order-confirm logout-btn" data-id="${o.id}">Confirm</button><button class="order-delete logout-btn" data-id="${o.id}">Delete</button></div></div>`;
+      list.appendChild(row);
+    });
+    document.querySelectorAll('.order-delete').forEach(b=>b.addEventListener('click', ()=>{ if(confirm('Delete order?')){ const id=b.dataset.id; const orders = getStoredOrders().filter(x=>x.id!==id); saveOrders(orders); renderOrdersInDashboard(); }}));
+    document.querySelectorAll('.order-confirm').forEach(b=>b.addEventListener('click', ()=>{ const id=b.dataset.id; const orders = getStoredOrders(); const idx = orders.findIndex(x=>x.id===id); if(idx>-1){ orders[idx].status='Confirmed'; saveOrders(orders); renderOrdersInDashboard(); }}));
+    document.querySelectorAll('.order-view').forEach(b=>b.addEventListener('click', ()=>{ const id=b.dataset.id; const orders = getStoredOrders(); const o = orders.find(x=>x.id===id); if(o){ showOrderDetails(o); } }));
+  }
+
+  function showOrderDetails(o){
+    let txt = `Order ID: ${o.id}\nClient: ${o.clientName} (${o.email})\nService: ${o.serviceName}\nPrice: ${o.currency||''}${o.price} x ${o.quantity} = ${o.currency||''}${o.total}\nStatus: ${o.status}\nPayment: ${o.payment}\nRequirements: ${o.requirements}`;
+    alert(txt);
+  }
+
+  // Initialize service/order management when authenticated
+  // Ensure existing initializePortfolioManager stays intact; call this after it runs.
+  (function attachAuthInit(){
+    const origLogin = handleLoginAttempt;
+    // wrap handleLoginAttempt to also init services/orders after portfolio manager
+    handleLoginAttempt = function(){
+      const name = (document.getElementById('login-name')||{}).value||'';
+      const pass = (document.getElementById('login-pass')||{}).value||'';
+      const err = document.getElementById('login-error');
+      if(name === 'Fatema' && pass === 'fatema432'){
+        sessionStorage.setItem('loggedIn','true');
+        hideLoginModal();
+        initializePortfolioManager();
+        addLogoutButton();
+        initializeServiceAndOrderManagement();
+      } else {
+        if(err) err.textContent = 'Invalid username or password.';
+      }
+    };
+    // also when already logged in on page load
+    if(sessionStorage.getItem('loggedIn')==='true'){
+      // ensure services/orders are available
+      initializeServiceAndOrderManagement();
+    }
+  })();
+
+  /* ======================
+     BANNER MANAGEMENT
+     - storage: localStorage key 'arteshaCustomBanner'
+     - admin-only controls added inside existing Dashboard
+     - updates hero and about visuals
+     ====================== */
+  const customBannerKey = 'arteshaCustomBanner';
+  const heroImgEl = document.querySelector('.hero-banner-wrap img');
+  const defaultHeroSrc = heroImgEl ? heroImgEl.src : '';
+
+  function applyCustomBanner(src){
+    try{
+      const hero = document.querySelector('.hero-banner-wrap img');
+      const aboutWrap = document.querySelector('.about-img-wrap');
+      const placeholder = aboutWrap ? aboutWrap.querySelector('div') : null;
+      let aboutImg = aboutWrap ? aboutWrap.querySelector('img.about-banner-img') : null;
+
+      if(src){
+        if(hero) hero.src = src;
+        if(aboutWrap){
+          if(!aboutImg){
+            aboutImg = document.createElement('img');
+            aboutImg.className = 'about-banner-img';
+            aboutImg.alt = 'Passionate Designer';
+            // insert before badge/other content
+            aboutWrap.insertBefore(aboutImg, aboutWrap.firstChild);
+          }
+          aboutImg.src = src;
+          if(placeholder) placeholder.style.display = 'none';
+        }
+      } else {
+        if(hero && defaultHeroSrc) hero.src = defaultHeroSrc;
+        if(aboutWrap && aboutWrap.querySelector('img.about-banner-img')) aboutWrap.querySelector('img.about-banner-img').remove();
+        if(placeholder) placeholder.style.display = '';
+      }
+      // update dashboard preview if present
+      const cur = document.getElementById('banner-current-preview'); if(cur){ cur.src = src || defaultHeroSrc; delete cur.dataset.preview; }
+    }catch(e){ console.warn('applyCustomBanner error', e); }
+  }
+
+  function loadCustomBanner(){ const s = localStorage.getItem(customBannerKey); applyCustomBanner(s); }
+
+  // Add banner manager controls inside admin Dashboard (only when initializeServiceAndOrderManagement runs)
+  const addBannerManagerToDashboard = () => {
+    const dashboardBody = document.getElementById('portfolio-dashboard-body'); if(!dashboardBody) return;
+    if(document.getElementById('banner-manager')) return;
+
+    const bm = document.createElement('div'); bm.id = 'banner-manager'; bm.style.marginTop = '18px';
+    bm.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h4 style="margin:0;font-size:1rem">Banner Management</h4>
+        <div style="color:var(--muted);font-size:.85rem">Manage site banner (admin only)</div>
+      </div>
+      <div id="banner-controls" style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:.9rem;color:var(--muted)">Current Banner Preview:</div>
+        <div><img id="banner-current-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid rgba(168,85,247,0.12)" src="" alt="Current banner preview"/></div>
+        <input id="banner-file-input" type="file" accept="image/png,image/jpeg,image/webp" />
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button id="banner-save-btn" class="login-btn">Save Banner</button>
+          <button id="banner-delete-btn" class="logout-btn">Delete Banner</button>
+        </div>
+      </div>
+    `;
+
+    dashboardBody.appendChild(bm);
+
+    const cur = document.getElementById('banner-current-preview');
+    const stored = localStorage.getItem(customBannerKey);
+    cur.src = stored || defaultHeroSrc || '';
+
+    const fileInput = document.getElementById('banner-file-input');
+    fileInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      try{
+        const data = await readFileAsDataUrl(f);
+        cur.src = data;
+        cur.dataset.preview = data;
+        localStorage.setItem(customBannerKey, data);
+        applyCustomBanner(data);
+      }catch(err){ console.warn(err); }
+    });
+
+    document.getElementById('banner-save-btn').addEventListener('click', ()=>{
+      const preview = cur && cur.dataset && cur.dataset.preview;
+      if(!preview){ alert('Please choose an image first.'); return; }
+      localStorage.setItem(customBannerKey, preview);
+      applyCustomBanner(preview);
+      alert('Banner saved. It will appear across the site.');
+    });
+
+    document.getElementById('banner-delete-btn').addEventListener('click', ()=>{
+      if(!confirm('Are you sure you want to remove the current banner?')) return;
+      localStorage.removeItem(customBannerKey);
+      applyCustomBanner(null);
+      alert('Custom banner removed.');
+    });
+  };
+
+  // ensure custom banner loads on page load (visitors and admin)
+  loadCustomBanner();
+
+  /* 5. Banner Live Customizer Controls */
+  function updateBgColor(color) {
+    document.getElementById('preview-box').style.background = color;
+  }
+
+  function updatePreset(val) {
+    const box = document.getElementById('preview-box');
+    const colorPicker = document.getElementById('bg-color-picker');
+    let colorHex = "#060f2e";
+
+    if (val === 'cyber') colorHex = "linear-gradient(135deg, #1e1b4b, #4c1d95)";
+    else if (val === 'ocean') colorHex = "linear-gradient(135deg, #083344, #164e63)";
+    else if (val === 'sunset') colorHex = "linear-gradient(135deg, #831843, #9f1239)";
+    else if (val === 'gold') colorHex = "linear-gradient(135deg, #451a03, #78350f)";
+
+    box.style.background = colorHex;
+  }
+</script>
+
+</body>
+</html>
